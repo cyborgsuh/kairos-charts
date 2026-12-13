@@ -1,0 +1,33 @@
+{
+  "name": "kairos-charts",
+  "version": "0.1.0",
+  "description": "Lean real-time financial charting engine. Zero runtime dependencies, portable core.",
+  "type": "module",
+  "main": "dist/kairos.js",
+  "module": "dist/kairos.js",
+  "types": "dist/kairos.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --target=es2020 --outfile=dist/kairos.js && esbuild src/index.ts --bundle --format=iife --global-name=Kairos --minify --target=es2020 --outfile=dist/kairos.min.js && tsc -p tsconfig.build.json && node scripts/fix-types.mjs",
+    "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.json && npm run build --silent && tsc -p examples/ts-consumer/tsconfig.json",
+    "test": "node --test \"test/*.test.ts\"",
+    "demo": "npm run build && node demo/server.mjs",
+    "site": "npm run build && node scripts/site.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/kairos.d.ts",
+      "import": "./dist/kairos.js"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

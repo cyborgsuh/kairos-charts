@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Smallest possible integration: one script tag, no build step, no framework.
+     Run `npm run build` once, then open this through any static server (or `npm run demo`
+     and visit /examples/vanilla.html). -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kairos · vanilla example</title>
+<body style="margin:0;background:#0b0d12">
+<div id="chart" style="height:100vh"></div>
+<script src="../dist/kairos.min.js"></script>
+<script>
+  const MIN = 60000;
+  const chart = Kairos.createChart(document.getElementById('chart'), { symbol: 'DEMO', ema: [20] });
+
+  // 1. history: any array of {time, open, high, low, close, volume}
+  let p = 100;
+  const now = Math.floor(Date.now() / MIN) * MIN;
+  const bars = Array.from({ length: 3000 }, (_, i) => {
+    const open = p;
+    p *= 1 + (Math.random() - 0.5) * 0.004;
+    return { time: now - (3000 - i) * MIN, open, high: Math.max(open, p) * 1.0007, low: Math.min(open, p) * 0.9993, close: p, volume: 5 + Math.random() * 20 };
+  });
+  chart.setHistory(bars);
+
+  // 2. live: push ticks (or bars) as they arrive; duplicates and late events are handled inside
+  const timer = setInterval(() => {
+    p *= 1 + (Math.random() - 0.5) * 0.0012;
+    chart.update({ time: Date.now(), price: p, size: Math.random() });
+  }, 1000);
+
+  // 3. teardown: chart.destroy() removes every listener, timer, observer and canvas
+  addEventListener('pagehide', () => { clearInterval(timer); chart.destroy(); });
+</script>
