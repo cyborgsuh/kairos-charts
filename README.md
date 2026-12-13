@@ -114,10 +114,12 @@ I looked at where people get stuck with existing tools before choosing features.
 | Simulated | Deterministic generated prices (`demo/sim.mjs`), served over a real WebSocket + REST | Offline, or to show that history and live ticks agree to the trade |
 | Binance | Public Binance klines and trade stream, straight from the browser | A second real feed with volume |
 
+The Twelve Data key never reaches the browser. History is cached server-side (a closed 1-minute bar never changes, so each is fetched once; the newest minute is reused for 15 s), each client is limited to 120 history calls a minute, and provider errors reach the browser only as a generic message. On Netlify, which has no WebSocket hosting, live prices are polled from `/api/quote` every 2 s (cached 2 s per function instance) instead of streamed.
+
 The Twelve Data key never reaches the browser. `demo/twelve.mjs` runs inside the demo server, which proxies `/api/history?source=twelve` and `/feed?source=twelve`, holds one upstream socket for every viewer (opened with the first, closed with the last), sends the heartbeat, reconnects with backoff, and passes the transport state through so the chart's badge reflects the real upstream.
 
 Two things about Twelve Data's feed that the chart had to handle:
-- Price events carry whole-second timestamps and no trade id, and several arrive in the same second. The server stamps each with its own sequence id, so de-duplication stays exact without merging two real trades at the same price.
+- Price events carry coarse timestamps (in testing, the start of the current minute) and no trade id, and many share one stamp. The server stamps each with its own sequence id, so de-duplication stays exact without merging two real trades at the same price.
 - Their 1-minute crypto bars have no volume. The volume pane hides itself, and the range lens builds its profile from time-at-price and says so.
 
 Scale proof, `examples/vanilla.html` and the Feed lab's "late revisions" button use generated or deliberately altered data in every mode; that is their job.

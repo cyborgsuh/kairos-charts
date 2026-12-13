@@ -2,7 +2,9 @@
 import { SYMBOLS, history as simHistory } from './sim.mjs';
 import { PublicError, limiter } from './twelve.mjs';
 
-const allow = limiter(30); // history calls per client per minute
+// Per client per minute. A page load is 5 history calls and the closed-bar cache makes repeats free
+// upstream, so this only has to stop a runaway client, not ordinary reloads.
+const allow = limiter(120);
 const allowQuote = limiter(90); // a polling client asks every 2 s
 
 /** Returns [status, body]. `twelve` may be null (no key configured). */

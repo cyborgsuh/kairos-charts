@@ -158,6 +158,7 @@ function twelveFeed(onTick, onStatus) {
   };
   return {
     span: 3 * DAY, // 4,320 one-minute bars: one upstream call (the API caps a call at 5,000)
+    minuteStamps: true,
     connect() { wanted = true; open(); },
     disconnect() { wanted = false; clearTimeout(timer); clearInterval(poll); if (ws) { ws.onclose = null; ws.close(); ws = null; } },
     async history(sym, from, to) {
@@ -513,13 +514,16 @@ function paintRail(s, st) {
   const now = Date.now();
   const recent = arrivals.filter(([at]) => now - at < 5000);
   const rate = recent.length / 5;
-  const lat = arrivals.length ? arrivals[arrivals.length - 1][1] : NaN;
+  // Twelve Data's stream stamps prices to the minute, so arrival minus stamp is not latency there.
+  const minuteStamps = feed?.minuteStamps;
+  const lat = arrivals.length && !minuteStamps ? arrivals[arrivals.length - 1][1] : NaN;
   const el = $('#r-state');
   el.textContent = st.health.toUpperCase();
   el.dataset.s = st.health;
   $('#r-rate').textContent = rate.toFixed(1);
   $('#r-rate-m').style.width = Math.min(100, rate * 50) + '%';
-  $('#r-lat').textContent = lat === lat ? Math.round(lat).toLocaleString() + ' ms' : '- ms';
+  $('#r-lat').textContent = minuteStamps ? 'n/a' : lat === lat ? Math.round(lat).toLocaleString() + ' ms' : '- ms';
+  $('#r-lat').title = minuteStamps ? 'Provider timestamps are per minute, so latency cannot be measured from them' : '';
   $('#r-lat-m').style.width = Math.min(100, (lat || 0) / 30) + '%';
   const gaps = arrivals.slice(-41).map(([at], i, a) => (i ? at - a[i - 1][0] : 0)).slice(1);
   const bars = $('#r-strip').children;
